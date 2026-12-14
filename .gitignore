@@ -12,6 +12,7 @@ wheels/
 # Misc
 todo.txt
 done.txt
+*.env
 
 # IDE
 .idea

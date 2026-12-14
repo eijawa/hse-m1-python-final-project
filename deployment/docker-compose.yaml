@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:17
+    env_file:
+      - postgres-init/.postgres.env
+    ports:
+      - "9432:5432"
+    volumes:
+      - ./postgres-init/init.d:/docker-entrypoint-initdb.d:ro

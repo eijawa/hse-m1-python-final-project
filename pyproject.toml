@@ -13,11 +13,18 @@ dependencies = [
     "dynaconf>=3.3.5",
     "fastapi>=0.165.0",
     "gunicorn[fast]>=27.0.1",
+    "pwdlib[argon2]>=0.4.2",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.34",
     "scalar-fastapi>=1.11.0",
-    "sqlalchemy>=2.1.9",
+    "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
     "uvloop>=0.23.0",
 ]
 
 [tool.setuptools.dynamic]
 version = { file = "VERSION" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["server*"]

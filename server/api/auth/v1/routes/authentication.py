@@ -1,0 +1,54 @@
+from typing import Annotated
+
+from fastapi import Depends, Form, HTTPException
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.status import HTTP_201_CREATED, HTTP_401_UNAUTHORIZED, HTTP_409_CONFLICT
+
+from server.api.auth.v1.router import router
+from server.api.auth.v1.schemas.authentication import (
+    AuthenticationTokenResponseModel,
+    SignUpRequestForm,
+)
+from server.api.deps import postgres
+from server.core.exc import AlreadyExistsError, NotExistsError
+from server.services.auth import AuthenticationError, AuthService, InactiveUserError
+from server.services.users import UsersService
+
+
+@router.post(path="/sign-in", response_model=AuthenticationTokenResponseModel)
+async def sign_in(
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    dbsession: Annotated[AsyncSession, Depends(postgres)],
+):
+    a2_serv = AuthService(dbsession)
+
+    try:
+        access_token = await a2_serv.authenticate_user_by_credentials(
+            username=form_data.username, password=form_data.password
+        )
+    except (InactiveUserError, AuthenticationError, NotExistsError):
+        raise HTTPException(
+            status_code=HTTP_401_UNAUTHORIZED,
+            detail="Аутентификация завершилась с ошибкой",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return AuthenticationTokenResponseModel(access_token=access_token)
+
+
+@router.post(path="/sign-up", status_code=HTTP_201_CREATED)
+async def sign_up(
+    form_data: Annotated[SignUpRequestForm, Form()],
+    dbsession: Annotated[AsyncSession, Depends(postgres)],
+):
+    u_serv = UsersService(dbsession)
+
+    try:
+        await u_serv.create_user(
+            username=form_data.username, password=form_data.password
+        )
+    except AlreadyExistsError:
+        raise HTTPException(
+            status_code=HTTP_409_CONFLICT, detail="Пользователь существует"
+        )
