@@ -4,14 +4,14 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from server.core.lib.contrib.datetime import nowutc
-from server.core.security.passwords import verify_password
+from server.core.security.passwords import verify_password, hash_password
 from server.core.security.tokens import create_access_token, decode_access_token
 from server.core.settings import settings
 from server.repositories.users import UsersRepository
 
 _JWT_SETTINGS = settings.app.auth.jwt
 
-_DUMMY_HASH = secrets.token_urlsafe()
+_DUMMY_HASH = hash_password(secrets.token_urlsafe())
 
 
 class AuthenticationError(Exception):
