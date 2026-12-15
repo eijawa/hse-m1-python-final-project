@@ -1,13 +1,20 @@
+from contextlib import suppress
 from typing import Annotated
 
 from fastapi import Depends, Form, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.status import HTTP_201_CREATED, HTTP_401_UNAUTHORIZED, HTTP_409_CONFLICT
+from starlette.status import (
+    HTTP_201_CREATED,
+    HTTP_204_NO_CONTENT,
+    HTTP_401_UNAUTHORIZED,
+    HTTP_409_CONFLICT,
+)
 
 from server.api.auth.v1.router import router
 from server.api.auth.v1.schemas.authentication import (
     AuthenticationTokenResponseModel,
+    SignOutRequestForm,
     SignUpRequestForm,
 )
 from server.api.deps import postgres
@@ -24,7 +31,7 @@ async def sign_in(
     a2_serv = AuthService(dbsession)
 
     try:
-        access_token = await a2_serv.authenticate_user_by_credentials(
+        access_token, refresh_token = await a2_serv.authenticate_user_by_credentials(
             username=form_data.username, password=form_data.password
         )
     except (InactiveUserError, AuthenticationError, NotExistsError):
@@ -34,14 +41,16 @@ async def sign_in(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    return AuthenticationTokenResponseModel(access_token=access_token)
+    return AuthenticationTokenResponseModel(
+        access_token=access_token, refresh_token=refresh_token
+    )
 
 
 @router.post(path="/sign-up", status_code=HTTP_201_CREATED)
 async def sign_up(
     form_data: Annotated[SignUpRequestForm, Form()],
     dbsession: Annotated[AsyncSession, Depends(postgres)],
-):
+) -> None:
     u_serv = UsersService(dbsession)
 
     try:
@@ -52,3 +61,12 @@ async def sign_up(
         raise HTTPException(
             status_code=HTTP_409_CONFLICT, detail="Пользователь существует"
         )
+
+
+@router.post(path="/sign-out", status_code=HTTP_204_NO_CONTENT)
+async def sign_out(
+    form_data: Annotated[SignOutRequestForm, Form()],
+    dbsession: Annotated[AsyncSession, Depends(postgres)],
+) -> None:
+    with suppress(Exception):
+        await AuthService(dbsession).revoke_refresh_token(form_data.refresh_token)
