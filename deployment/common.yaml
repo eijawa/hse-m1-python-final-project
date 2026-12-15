@@ -8,6 +8,7 @@ app:
       secret_key: "@note Берется из окружения ENV"
       algorithm: "HS256"
       access_token_expiration_seconds: 600
+      refresh_token_expiration_seconds: 3600
     constraints:
       username:
         min_length: 3
