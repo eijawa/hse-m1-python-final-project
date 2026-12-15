@@ -13,6 +13,7 @@ async def test_sign_in_returns_bearer_token_and_updates_last_login(
     body = response.json()
     assert body["token_type"] == "Bearer"
     assert body["access_token"]
+    assert body["refresh_token"]
     assert user.last_login_at is not None
 
 
