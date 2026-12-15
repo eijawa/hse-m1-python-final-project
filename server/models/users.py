@@ -30,7 +30,7 @@ class UserModel(SQLAORMBase):
         TIMESTAMP(timezone=True), default=nowutc
     )
 
-    last_login_at: Mapped[datetime] = mapped_column(
+    last_login_at: Mapped[datetime | None] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )
 
@@ -39,7 +39,7 @@ class UserModel(SQLAORMBase):
         secondary="users_roles", back_populates="users", lazy="raise"
     )
     refresh_tokens: Mapped[list["RefreshTokenModel"]] = relationship(
-        back_populates="user", lazy="raise"
+        back_populates="user", lazy="raise", passive_deletes=True
     )
 
     @property

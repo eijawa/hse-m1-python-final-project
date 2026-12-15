@@ -15,14 +15,16 @@ class RefreshTokenModel(SQLAORMBase):
     __tablename__ = "auth_refresh_tokens"
 
     refresh_token_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"), primary_key=True
+    )
 
     token_hash: Mapped[str] = mapped_column(Text(), unique=True)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), default=nowutc
     )
     expires_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True))
-    revoked_at: Mapped[datetime] = mapped_column(
+    revoked_at: Mapped[datetime | None] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )
 
