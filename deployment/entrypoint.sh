@@ -1,3 +1,7 @@
 #!/bin/sh
+set -e
 
-gunicorn "server.app:factory()" -c settings/gunicorn.conf.py --workers 4
+alembic upgrade head
+
+# exec: gunicorn заменяет shell и сам получает SIGTERM при остановке контейнера
+exec gunicorn "server.app:factory()" -c "deployment/${SERVER_RUNARGS__ENVIRONMENT}/gunicorn.conf.py"

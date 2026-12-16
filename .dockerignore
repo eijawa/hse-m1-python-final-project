@@ -1,0 +1,14 @@
+# VCS и окружения
+.git
+.venv
+.idea
+.pytest_cache
+**/__pycache__
+*.egg-info
+
+# Секреты не должны попасть в образ
+**/*.env
+
+# Не нужно в рантайме
+tests
+todo.txt
