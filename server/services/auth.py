@@ -115,3 +115,19 @@ class AuthService:
         token.revoked_at = nowutc()
 
         return await self._make_tokens(token.user)
+
+    async def revoke_all_refresh_tokens(self, user: UserModel) -> None:
+        await self._tokens.revoke_all(user_id=user.user_id)
+
+    async def change_password(
+        self, user: UserModel, *, current_password: str, new_password: str
+    ) -> None:
+        if not verify_password(current_password, user.password_hash):
+            raise AuthenticationError
+
+        user.password_hash = hash_password(new_password)
+        user.modified_at = nowutc()
+
+        # Смена пароля завершает все сессии: украденный refresh-токен больше не работает
+        await self._tokens.revoke_all(user_id=user.user_id)
+        await self._session.flush()
