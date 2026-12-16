@@ -11,12 +11,18 @@ class StaticRole:
 
 DEFAULT_USER_ROLE_NAME = "default"
 DEFAULT_ADMIN_ROLE_NAME = "admin"
+DEFAULT_EDITOR_ROLE_NAME = "editor"
 
 DEFAULT_ROLES: list[StaticRole] = [
     StaticRole(
         name=DEFAULT_USER_ROLE_NAME,
         description="Базовый пользователь",
         permissions=[Permissions.users_me],
+    ),
+    StaticRole(
+        name=DEFAULT_EDITOR_ROLE_NAME,
+        description="Редактор каталога книг",
+        permissions=[Permissions.users_me, Permissions.books_write],
     ),
     StaticRole(
         name=DEFAULT_ADMIN_ROLE_NAME,

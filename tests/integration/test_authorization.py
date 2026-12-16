@@ -3,6 +3,7 @@ import pytest
 
 from server.core.security.default_roles import (
     DEFAULT_ADMIN_ROLE_NAME,
+    DEFAULT_EDITOR_ROLE_NAME,
     DEFAULT_USER_ROLE_NAME,
 )
 from server.core.security.permissions import Permissions
@@ -25,6 +26,7 @@ async def test_list_roles_with_permissions(
     assert response.status_code == 200
     roles = {r["name"]: r["permissions"] for r in response.json()}
     assert roles[DEFAULT_USER_ROLE_NAME] == ["users:me"]
+    assert roles[DEFAULT_EDITOR_ROLE_NAME] == ["books:write", "users:me"]
     # Синхронизация при старте выдаёт админу все права из кода
     assert roles[DEFAULT_ADMIN_ROLE_NAME] == ALL_PERMISSION_CODES
 

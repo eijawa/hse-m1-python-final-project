@@ -23,6 +23,9 @@ class Permissions(Enum):
     )
     roles_list = PermissionData("roles:list", "Получение списка ролей")
     permissions_list = PermissionData("permissions:list", "Получение списка прав")
+    books_write = PermissionData(
+        "books:write", "Добавление, изменение и удаление книг"
+    )
 
     @classmethod
     def as_dict(cls) -> dict[str, str]:
