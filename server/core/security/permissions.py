@@ -11,6 +11,16 @@ class PermissionData(NamedTuple):
 class Permissions(Enum):
     users_me = PermissionData("users:me", "Получение пользователем информации о себе")
     users_list = PermissionData("users:list", "Получение списка пользователей")
+    users_read = PermissionData(
+        "users:read", "Получение информации о пользователе и его правах"
+    )
+    users_deactivate = PermissionData(
+        "users:deactivate", "Деактивация и повторная активация пользователя"
+    )
+    users_roles = PermissionData("users:roles", "Назначение ролей пользователю")
+    users_sessions = PermissionData(
+        "users:sessions", "Завершение всех сессий пользователя"
+    )
 
     @classmethod
     def as_dict(cls) -> dict[str, str]:
