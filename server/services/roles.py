@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -76,3 +78,6 @@ class RolesService:
 
         await self._session.flush()
         return obj
+
+    async def list_roles(self) -> Sequence[RoleModel]:
+        return await self._roles.list_all_with_permissions()

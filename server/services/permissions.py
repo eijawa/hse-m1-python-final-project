@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from server.core.exc import AlreadyExistsError
@@ -24,3 +26,6 @@ class PermissionsService:
 
         await self._session.flush()
         return obj
+
+    async def list_permissions(self) -> Sequence[PermissionModel]:
+        return await self._permissions.list_all()

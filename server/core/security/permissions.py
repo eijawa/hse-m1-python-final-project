@@ -21,6 +21,8 @@ class Permissions(Enum):
     users_sessions = PermissionData(
         "users:sessions", "Завершение всех сессий пользователя"
     )
+    roles_list = PermissionData("roles:list", "Получение списка ролей")
+    permissions_list = PermissionData("permissions:list", "Получение списка прав")
 
     @classmethod
     def as_dict(cls) -> dict[str, str]:

@@ -1,3 +1,6 @@
+from collections.abc import Sequence
+
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -15,6 +18,15 @@ class RolesRepository(Repository[RoleModel]):
         q = q.options(selectinload(RoleModel.permissions))
 
         return await self._session.scalar(q)
+
+    async def list_all_with_permissions(self) -> Sequence[RoleModel]:
+        q = (
+            select(RoleModel)
+            .options(selectinload(RoleModel.permissions))
+            .order_by(RoleModel.name)
+        )
+
+        return (await self._session.scalars(q)).all()
 
     # = Этот блок должен использоваться только для больших коллекций,
     # когда кол-во прав перерастет за N
