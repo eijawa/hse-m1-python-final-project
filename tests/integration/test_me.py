@@ -28,7 +28,7 @@ async def test_me_returns_username_and_permissions(
     assert response.status_code == 200
     assert response.json() == {
         "username": "alice",
-        "permissions": ["collections:manage", "users:me"],
+        "permissions": ["collections:manage", "reviews:write", "users:me"],
     }
 
 

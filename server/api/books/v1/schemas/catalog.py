@@ -5,6 +5,7 @@ from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_
 
 from server.core.lib.contrib.datetime import nowutc
 from server.models.books import BookModel
+from server.repositories.reviews import BookRating
 
 BOOK_TEXT_MAX_LENGTH = 256
 
@@ -62,9 +63,13 @@ class BookResponseModel(BaseModel):
     description: str = Field(title="Описание")
     created_at: datetime = Field(title="Время добавления, UTC")
     modified_at: datetime = Field(title="Время последнего изменения, UTC")
+    rating_avg: float | None = Field(
+        title="Средняя оценка, округлённая до 2 знаков; null, если оценок нет"
+    )
+    ratings_count: int = Field(title="Число оценок")
 
     @classmethod
-    def from_model(cls, book: BookModel) -> Self:
+    def from_model(cls, book: BookModel, rating: BookRating) -> Self:
         return cls(
             id=book.book_id,
             title=book.title,
@@ -73,6 +78,8 @@ class BookResponseModel(BaseModel):
             description=book.description,
             created_at=book.created_at,
             modified_at=book.modified_at,
+            rating_avg=rating.avg,
+            ratings_count=rating.count,
         )
 
 

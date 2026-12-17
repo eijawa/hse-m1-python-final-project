@@ -10,6 +10,7 @@ from server.models.books import BookModel
 from server.models.collections import CollectionModel
 from server.models.users import UserModel
 from server.repositories.collections import CollectionsRepository
+from server.repositories.reviews import BookRating
 from server.repositories.users import UsersRepository
 from server.services.books import BooksService
 
@@ -138,7 +139,7 @@ class CollectionsService:
 
     async def list_books(
         self, collection_id: int, viewer: UserModel | None, *, limit: int, offset: int
-    ) -> tuple[Sequence[BookModel], int]:
+    ) -> tuple[list[tuple[BookModel, BookRating]], int]:
         await self.get_visible(collection_id, viewer)
 
         items = await self._collections.list_books(
@@ -146,7 +147,7 @@ class CollectionsService:
         )
         total = await self._collections.count_books(collection_id)
 
-        return items, total
+        return await self._books.with_ratings(items), total
 
     async def add_book(
         self, collection_id: int, book_id: int, actor: UserModel

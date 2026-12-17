@@ -17,7 +17,11 @@ DEFAULT_ROLES: list[StaticRole] = [
     StaticRole(
         name=DEFAULT_USER_ROLE_NAME,
         description="Базовый пользователь",
-        permissions=[Permissions.users_me, Permissions.collections_manage],
+        permissions=[
+            Permissions.users_me,
+            Permissions.collections_manage,
+            Permissions.reviews_write,
+        ],
     ),
     StaticRole(
         name=DEFAULT_EDITOR_ROLE_NAME,
@@ -26,6 +30,7 @@ DEFAULT_ROLES: list[StaticRole] = [
             Permissions.users_me,
             Permissions.collections_manage,
             Permissions.books_write,
+            Permissions.reviews_write,
         ],
     ),
     StaticRole(

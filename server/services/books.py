@@ -7,6 +7,7 @@ from server.core.exc import NotExistsError
 from server.core.lib.contrib.datetime import nowutc
 from server.models.books import BookModel
 from server.repositories.books import BooksRepository
+from server.repositories.reviews import NO_RATING, BookRating, ReviewsRepository
 
 
 class BooksService:
@@ -14,6 +15,7 @@ class BooksService:
         self._session = session
 
         self._books = BooksRepository(session)
+        self._reviews = ReviewsRepository(session)
 
     async def list_books(
         self, *, query: str | None, limit: int, offset: int
@@ -22,6 +24,14 @@ class BooksService:
         total = await self._books.count_visible(query=query)
 
         return items, total
+
+    async def with_ratings(
+        self, books: Sequence[BookModel]
+    ) -> list[tuple[BookModel, BookRating]]:
+        """Добавляет к книгам среднюю оценку и число оценок одним запросом на все книги."""
+        ratings = await self._reviews.ratings_of([b.book_id for b in books])
+
+        return [(b, ratings.get(b.book_id, NO_RATING)) for b in books]
 
     async def get_book(self, book_id: int) -> BookModel:
         obj = await self._books.get_visible(book_id)

@@ -25,10 +25,15 @@ async def test_list_roles_with_permissions(
 
     assert response.status_code == 200
     roles = {r["name"]: r["permissions"] for r in response.json()}
-    assert roles[DEFAULT_USER_ROLE_NAME] == ["collections:manage", "users:me"]
+    assert roles[DEFAULT_USER_ROLE_NAME] == [
+        "collections:manage",
+        "reviews:write",
+        "users:me",
+    ]
     assert roles[DEFAULT_EDITOR_ROLE_NAME] == [
         "books:write",
         "collections:manage",
+        "reviews:write",
         "users:me",
     ]
     # Синхронизация при старте выдаёт админу все права из кода

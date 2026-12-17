@@ -133,7 +133,7 @@ async def list_collection_books(
         raise _NOT_FOUND
 
     return BooksListResponseModel(
-        items=[BookResponseModel.from_model(b) for b in items],
+        items=[BookResponseModel.from_model(b, rating) for b, rating in items],
         total=total,
         limit=limit,
         offset=offset,
