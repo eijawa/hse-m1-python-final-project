@@ -1,0 +1,19 @@
+app:
+  auth:
+    jwt:
+      # Тестовый ключ, используется только в окружении test
+      secret_key: "test-secret-key-not-for-production-use-0123456789"
+
+databases:
+  postgres:
+    default:
+      host: 0.0.0.0
+      port: 9432
+      username: elibrary_svc
+      password: elibrary_svc_password
+      default_database: elibrary_test
+
+tests:
+  functional:
+    # Адрес запущенного сервера, против которого идут функциональные тесты
+    base_url: "http://localhost:8080"

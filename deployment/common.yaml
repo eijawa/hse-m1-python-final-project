@@ -1,0 +1,33 @@
+runargs:
+  environment: "@note Берется из окружения ENV"
+
+app:
+  auth:
+    salt: "@none Поскольку на текущем этапе соль нам не нужна"
+    jwt:
+      secret_key: "@note Берется из окружения ENV"
+      algorithm: "HS256"
+      access_token_expiration_seconds: 600
+      refresh_token_expiration_seconds: 3600
+    constraints:
+      username:
+        min_length: 3
+        max_length: 32
+        pattern: "^[a-zA-Z0-9_.-]+$"
+      password:
+        min_length: 8
+        max_length: 64
+
+databases:
+  postgres:
+    default:
+      host: "@note Берется из окружения ENV"
+      port: "@note Берется из окружения ENV"
+      username: "@note Берется из окружения ENV"
+      password: "@note Берется из окружения ENV"
+      default_database: "@note Берется из окружения ENV"
+      driver: "postgresql+asyncpg"
+
+monitoring:
+  logging:
+    dirpath: "/tmp/hse-m1-python-final-project/logs"

@@ -13,11 +13,39 @@ dependencies = [
     "dynaconf>=3.3.5",
     "fastapi>=0.165.0",
     "gunicorn[fast]>=27.0.1",
+    "pwdlib[argon2]>=0.4.2",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.34",
     "scalar-fastapi>=1.11.0",
-    "sqlalchemy>=2.1.9",
+    "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
     "uvloop>=0.23.0",
 ]
 
 [tool.setuptools.dynamic]
 version = { file = "VERSION" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["server*"]
+
+[dependency-groups]
+dev = [
+    "asgi-lifespan>=2.1.0",
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers -m 'not functional'"
+markers = [
+    "unit: модульные тесты, без внешних зависимостей",
+    "integration: интеграционные тесты, нужна тестовая БД Postgres",
+    "functional: функциональные тесты, нужен запущенный сервер; запуск: pytest -m functional",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
