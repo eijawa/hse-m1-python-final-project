@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from server.api import auth, books, users
+from server.api import auth, books, collections, users
 from server.core.db import Session, engine
 from server.preinit import sync_default_roles, sync_permissions
 
@@ -33,5 +33,6 @@ def factory() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(users.router)
     app.include_router(books.router)
+    app.include_router(collections.router)
 
     return app

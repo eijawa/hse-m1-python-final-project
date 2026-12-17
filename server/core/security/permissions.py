@@ -26,6 +26,9 @@ class Permissions(Enum):
     books_write = PermissionData(
         "books:write", "Добавление, изменение и удаление книг"
     )
+    collections_manage = PermissionData(
+        "collections:manage", "Создание и изменение своих коллекций"
+    )
 
     @classmethod
     def as_dict(cls) -> dict[str, str]:

@@ -10,7 +10,7 @@ from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
 from server.core.db import Session
 from server.core.security.permissions import Permissions
-from server.core.security.scheme import security_scheme
+from server.core.security.scheme import optional_security_scheme, security_scheme
 from server.models.users import UserModel
 from server.repositories.users import UsersRepository
 from server.services.auth import AuthService
@@ -30,6 +30,26 @@ class PostgresDBDep:
 postgres = PostgresDBDep()
 
 
+async def _authenticate(
+    token: str, session: AsyncSession, unauthorized_error: HTTPException
+) -> UserModel:
+    """Токен → активный пользователь с ролями и правами."""
+    try:
+        payload = AuthService.decode_token_payload(token)
+    except InvalidTokenError:
+        # Обнуляем родителя ошибки, чтобы избежать утечки трейса
+        raise unauthorized_error from None
+
+    user = await UsersRepository(session).get_with_roles(username=payload["sub"])
+    if user is None:
+        raise unauthorized_error
+
+    if not user.is_active:
+        raise HTTPException(status_code=HTTP_403_FORBIDDEN)
+
+    return user
+
+
 async def get_current_user(
     security_scopes: SecurityScopes,
     token: Annotated[str, Depends(security_scheme)],
@@ -46,18 +66,7 @@ async def get_current_user(
         headers={"WWW-Authenticate": authenticate},
     )
 
-    try:
-        payload = AuthService.decode_token_payload(token)
-    except InvalidTokenError:
-        # Обнуляем родителя ошибки, чтобы избежать утечки трейса
-        raise unauthorized_error from None
-
-    user = await UsersRepository(session).get_with_roles(username=payload["sub"])
-    if user is None:
-        raise unauthorized_error
-
-    if not user.is_active:
-        raise HTTPException(status_code=HTTP_403_FORBIDDEN)
+    user = await _authenticate(token, session, unauthorized_error)
 
     if not set(security_scopes.scopes) <= user.permission_codes:
         raise HTTPException(
@@ -67,6 +76,26 @@ async def get_current_user(
         )
 
     return user
+
+
+async def get_optional_user(
+    token: Annotated[str | None, Depends(optional_security_scheme)],
+    session: Annotated[AsyncSession, Depends(postgres)],
+) -> UserModel | None:
+    """Пользователь, если передан токен, иначе None.
+
+    Неверный токен даёт 401, а не анонимный доступ: клиент должен узнать, что токен не работает.
+    """
+    if token is None:
+        return None
+
+    unauthorized_error = HTTPException(
+        status_code=HTTP_401_UNAUTHORIZED,
+        detail="Авторизация завершилась с ошибкой",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+    return await _authenticate(token, session, unauthorized_error)
 
 
 def require(*permissions: Permissions) -> Any:

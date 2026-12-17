@@ -20,6 +20,7 @@ from server.core.security.passwords import hash_password
 from server.core.settings import settings
 from server.models.users import UserModel
 from server.repositories.roles import RolesRepository
+from server.services.collections import default_collection
 from tests.integration.helpers import DEFAULT_PASSWORD, CreateUser, SignIn
 
 PROJECT_ROOT = Path(__file__).parents[2]
@@ -110,6 +111,8 @@ def create_user(db_session: AsyncSession) -> CreateUser:
             password_hash=hash_password(password),
             is_active=is_active,
             roles=[await roles_repository.get(name=name) for name in roles],
+            # Как UsersService.create_user: «Избранное» есть у каждого пользователя
+            collections=[default_collection()],
         )
         db_session.add(user)
         await db_session.flush()

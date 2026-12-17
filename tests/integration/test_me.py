@@ -26,7 +26,10 @@ async def test_me_returns_username_and_permissions(
     response = await client.get(ME_URL, headers=bearer(token))
 
     assert response.status_code == 200
-    assert response.json() == {"username": "alice", "permissions": ["users:me"]}
+    assert response.json() == {
+        "username": "alice",
+        "permissions": ["collections:manage", "users:me"],
+    }
 
 
 @pytest.mark.parametrize(

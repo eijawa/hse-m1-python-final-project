@@ -8,6 +8,7 @@ from server.core.db import SQLAORMBase
 from server.core.lib.contrib.datetime import nowutc
 
 if TYPE_CHECKING:
+    from server.models.collections import CollectionModel
     from server.models.roles import RoleModel
     from server.models.tokens import RefreshTokenModel
 
@@ -40,6 +41,9 @@ class UserModel(SQLAORMBase):
     )
     refresh_tokens: Mapped[list["RefreshTokenModel"]] = relationship(
         back_populates="user", lazy="raise", passive_deletes=True
+    )
+    collections: Mapped[list["CollectionModel"]] = relationship(
+        back_populates="owner", lazy="raise", passive_deletes=True
     )
 
     @property

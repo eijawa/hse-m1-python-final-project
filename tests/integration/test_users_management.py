@@ -111,7 +111,10 @@ async def test_get_user_permissions(
     response = await client.get("/users/v1/@alice/permissions", headers=admin_headers)
 
     assert response.status_code == 200
-    assert response.json() == {"username": "alice", "permissions": ["users:me"]}
+    assert response.json() == {
+        "username": "alice",
+        "permissions": ["collections:manage", "users:me"],
+    }
 
 
 async def test_set_roles_replaces_roles_and_grants_permissions(

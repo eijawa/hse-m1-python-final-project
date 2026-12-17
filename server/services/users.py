@@ -11,6 +11,7 @@ from server.models.users import UserModel
 from server.repositories.roles import RolesRepository
 from server.repositories.tokens import TokensRepository
 from server.repositories.users import UsersRepository
+from server.services.collections import default_collection
 
 logger = structlog.get_logger(__name__)
 
@@ -49,7 +50,12 @@ class UsersService:
 
         hashed_password = hash_password(password)
 
-        obj = UserModel(username=username, password_hash=hashed_password, roles=roles)
+        obj = UserModel(
+            username=username,
+            password_hash=hashed_password,
+            roles=roles,
+            collections=[default_collection()],
+        )
         self._users.create(obj)
 
         await self._session.flush()
